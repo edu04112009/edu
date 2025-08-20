@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Fut Store - Camisetas de Futebol Oficiais</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=Montserrat:wght@400;700&family=Bebas+Neue&display=swap');
+    
+    :root {
+      --primary: #1e3a8a;
+      --secondary: #dc2626;
+      --accent: #f59e0b;
+    }
+    
+    body {
+      font-family: 'Montserrat', sans-serif;
+      background-color: #f8fafc;
+    }
+    
+    .title-font {
+      font-family: 'Bebas Neue', cursive;
+    }
+    
+    .jersey-style {
+      background: linear-gradient(135deg, #f1f5f9 0%, #e2e8f0 100%);
+      border-radius: 15px;
+      position: relative;
+      overflow: hidden;
+    }
+    
+    .jersey-style::before {
+      content: "";
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      height: 70%;
+      background: linear-gradient(to bottom, var(--primary) 0%, transparent 100%);
+      opacity: 0.1;
+    }
+    
+    .team-badge {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      width: 60px;
+      height: 60px;
+      background-color: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 4px 6px rgba(0, 0, 0, 0.1);
+    }
+    
+    .sale-badge {
+      position: absolute;
+      top: 10px;
+      left: 10px;
+      background-color: var(--secondary);
+      color: white;
+      padding: 0.25rem 0.75rem;
+      border-radius: 9999px;
+      font-weight: bold;
+      font-size: 0.75rem;
+    }
+    
+    .product-card:hover {
+      transform: translateY(-5px);
+      box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+    }
+    
+    .club-selector {
+      scrollbar-width: thin;
+      scrollbar-color: var(--primary) #f1f5f9;
+    }
+    
+    .club-selector::-webkit-scrollbar {
+      height: 6px;
+    }
+    
+    .club-selector::-webkit-scrollbar-track {
+      background: #f1f5f9;
+    }
+    
+    .club-selector::-webkit-scrollbar-thumb {
+      background-color: var(--primary);
+      border-radius: 20px;
+    }
+  </style>
+</head>
+<body class="bg-gray-50">
+  <!-- Top Banner -->
+  <div class="bg-red-600 text-white text-center py-2 px-4">
+    <p class="text-sm font-medium">Frete Grátis para todo Brasil em compras acima de R$ 299 | Parcele em até 12x sem juros</p>
+  </div>
+
+  <!-- Header -->
+  <header class="bg-white shadow-sm">
+    <div class="container mx-auto px-4 py-4">
+      <div class="flex flex-col md:flex-row md:items-center md:justify-between">
+        <div class="flex items-center justify-between">
+          <div class="flex items-center">
+            <i class="fas fa-tshirt text-3xl text-blue-800 mr-2"></i>
+            <h1 class="title-font text-3xl text-blue-800">FUT STORE</h1>
+          </div>
+          <button class="md:hidden text-gray-600" id="mobileMenuButton">
+            <i class="fas fa-bars text-2xl"></i>
+          </button>
+        </div>
+        
+        <nav class="hidden md:flex items-center space-x-8">
+          <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Lançamentos</a>
+          <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Clubes</a>
+          <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Seleções</a>
+          <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Personalizadas</a>
+          <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Contato</a>
+        </nav>
+        
+        <div class="hidden md:flex items-center space-x-4">
+          <button class="relative text-gray-600 hover:text-blue-800">
+            <i class="fas fa-search text-xl"></i>
+          </button>
+          <button class="relative text-gray-600 hover:text-blue-800">
+            <i class="fas fa-user text-xl"></i>
+          </button>
+          <button class="relative text-gray-600 hover:text-blue-800" id="cartButton">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span id="cartCount" class="absolute -top-2 -right-2 bg-red-600 text-white text-xs rounded-full h-5 w-5 flex items-center justify-center">0</span>
+          </button>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Mobile Menu -->
+    <div class="hidden md:hidden bg-white py-4 px-4 border-t" id="mobileMenu">
+      <div class="flex flex-col space-y-4">
+        <div class="flex space-x-4 pb-4 border-b">
+          <button class="text-gray-600">
+            <i class="fas fa-search text-xl"></i>
+          </button>
+          <button class="text-gray-600">
+            <i class="fas fa-user text-xl"></i>
+          </button>
+          <button class="text-gray-600" id="mobileCartButton">
+            <i class="fas fa-shopping-cart text-xl"></i>
+            <span id="mobileCartCount" class="ml-1 text-sm">(0)</span>
+          </button>
+        </div>
+        <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Lançamentos</a>
+        <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Clubes</a>
+        <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Seleções</a>
+        <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Personalizadas</a>
+        <a href="#" class="font-medium text-gray-700 hover:text-blue-800">Contato</a>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hero Section -->
+  <section class="relative bg-gradient-to-r from-blue-800 to-blue-900 text-white overflow-hidden">
+    <div class="container mx-auto px-4 py-20 md:py-32 flex">
+      <div class="relative z-10 md:w-1/2">
+        <h2 class="title-font text-4xl md:text-6xl mb-4">COLEÇÃO 2024</h2>
+        <p class="text-xl mb-8">Camisetas oficiais dos principais clubes e seleções do mundo</p>
+        <div class="flex space-x-4">
+          <a href="#products" class="bg-white text-blue-800 font-bold py-3 px-6 rounded-lg hover:bg-gray-100 transition duration-300">VER CATÁLOGO</a>
+          <a href="#" class="border-2 border-white text-white font-bold py-3 px-6 rounded-lg hover:bg-white hover:text-blue-800 transition duration-300">PROMOÇÕES</a>
+        </div>
+      </div>
+      <div class="absolute right-0 bottom-0 hidden md:block">
+        <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5a92e107-933c-4548-bcec-b9858f1e5e0b.png" alt="Jogador de futebol em ação vestindo camisa personalizada número 10" class="max-w-lg">
+      </div>
+    </div>
+  </section>
+
+  <!-- Club Selector -->
+  <section class="bg-white py-8 shadow-sm">
+    <div class="container mx-auto px-4">
+      <h3 class="title-font text-2xl text-center mb-6">ESCOLHA POR CLUBE</h3>
+      <div class="flex overflow-x-auto pb-4 space-x-4 club-selector">
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center text-white text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/764c0364-1289-4473-bc34-11baeb59c58d.png" alt="Escudo do Flamengo" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Flamengo</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-black rounded-full flex items-center justify-center text-white text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1aee6ded-541a-4d62-a703-1fe3eac7b34b.png" alt="Escudo do Corinthians" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Corinthians</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-green-600 rounded-full flex items-center justify-center text-white text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/fde41973-a283-405c-9f59-ff10a66baffa.png" alt="Escudo do Palmeiras" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Palmeiras</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-yellow-400 rounded-full flex items-center justify-center text-gray-800 text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/585d108e-447b-4300-8135-0f70d55fae6d.png" alt="Escudo do São Paulo" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">São Paulo</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-gray-800 rounded-full flex items-center justify-center text-red-500 text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6ad25ad4-2cff-42cf-bde0-67d604c7057a.png" alt="Escudo do Atlético Mineiro" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Atlético-MG</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-blue-800 rounded-full flex items-center justify-center text-white text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/10b84ade-7498-4a3a-8dee-19448336e6d1.png" alt="Escudo do Internacional" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Internacional</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center text-white text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/6fce3963-21ab-49d7-b888-9c44ed2b8dc2.png" alt="Escudo do Cruzeiro" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Cruzeiro</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-black rounded-full flex items-center justify-center text-white text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/12df678f-060b-4be8-9882-232e51ea3758.png" alt="Escudo do Grêmio" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Grêmio</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-red-700 rounded-full flex items-center justify-center text-white text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3bc64adf-5d5d-4b4d-9508-15308e204cea.png" alt="Escudo do Liverpool FC" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Liverpool</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-blue-500 rounded-full flex items-center justify-center text-white text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/92fa6c2b-51bd-4bd5-8b03-3207926cbb4a.png" alt="Escudo do Chelsea FC" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Chelsea</span>
+        </button>
+        <button class="flex-shrink-0 flex flex-col items-center p-2 rounded-lg hover:bg-gray-100">
+          <div class="w-16 h-16 bg-blue-800 rounded-full flex items-center justify-center text-red-500 text-2xl mb-2">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e58649a4-b209-4b7e-a334-8499d318797d.png" alt="Escudo do FC Barcelona" class="w-full h-full rounded-full">
+          </div>
+          <span class="text-sm font-medium">Barcelona</span>
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Products Section -->
+  <section id="products" class="py-12 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <div class="flex justify-between items-center mb-8">
+        <h2 class="title-font text-3xl">CAMISETAS EM DESTAQUE</h2>
+        <div class="flex space-x-2">
+          <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">Mais vendidos</button>
+          <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">Novidades</button>
+          <button class="px-4 py-2 bg-gray-200 text-gray-700 rounded-lg hover:bg-gray-300">Escolha da Loja</button>
+        </div>
+      </div>
+      
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6" id="products-grid">
+        <!-- Produtos serão adicionados dinamicamente pelo JavaScript -->
+      </div>
+      
+      <div class="text-center mt-10">
+        <button class="bg-white border-2 border-blue-800 text-blue-800 font-bold py-3 px-8 rounded-lg hover:bg-blue-50">
+          Ver mais produtos
+        </button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Features -->
+  <section class="py-12 bg-white">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="text-center p-6 rounded-lg hover:bg-gray-50">
+          <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-800">
+            <i class="fas fa-award text-2xl"></i>
+          </div>
+          <h3 class="title-font text-xl mb-2">Produtos Originais</h3>
+          <p class="text-gray-600">Todas as nossas camisetas são 100% originais e acompanham certificado de autenticidade.</p>
+        </div>
+        <div class="text-center p-6 rounded-lg hover:bg-gray-50">
+          <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-800">
+            <i class="fas fa-truck text-2xl"></i>
+          </div>
+          <h3 class="title-font text-xl mb-2">Entrega Rápida</h3>
+          <p class="text-gray-600">Entregamos em todo o Brasil em até 5 dias úteis para grandes centros.</p>
+        </div>
+        <div class="text-center p-6 rounded-lg hover:bg-gray-50">
+          <div class="w-16 h-16 bg-blue-100 rounded-full flex items-center justify-center mx-auto mb-4 text-blue-800">
+            <i class="fas fa-undo text-2xl"></i>
+          </div>
+          <h3 class="title-font text-xl mb-2">Trocas Fáceis</h3>
+          <p class="text-gray-600">Não gostou ou não serviu? Troque em até 30 dias sem burocracia.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Video Section -->
+  <section class="bg-gray-800 text-white py-12">
+    <div class="container mx-auto px-4">
+      <div class="flex flex-col md:flex-row items-center">
+        <div class="md:w-1/2 mb-8 md:mb-0 md:pr-8">
+          <h2 class="title-font text-3xl mb-4">COMO PERSONALIZAR SUA CAMISETA</h2>
+          <p class="text-gray-300 mb-6">Assista ao vídeo e veja como é fácil personalizar sua camiseta com o nome e número do seu jogador favorito.</p>
+          <ul class="space-y-2">
+            <li class="flex items-center">
+              <i class="fas fa-check-circle text-green-400 mr-2"></i>
+              <span>Escolha entre mais de 100 fontes diferentes</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-check-circle text-green-400 mr-2"></i>
+              <span>Números e nomes oficiais do clube</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-check-circle text-green-400 mr-2"></i>
+              <span>Material resistente que não sai na lavagem</span>
+            </li>
+          </ul>
+        </div>
+        <div class="md:w-1/2">
+          <div class="bg-black aspect-w-16 aspect-h-9 rounded-lg overflow-hidden relative">
+            <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/93a49479-2dab-425b-99d0-61e730b08f74.png" alt="Thumbnail do vídeo mostrando personalização de camiseta de futebol" class="w-full h-full object-cover">
+            <div class="absolute inset-0 flex items-center justify-center">
+              <button class="w-16 h-16 bg-red-600 rounded-full flex items-center justify-center hover:bg-red-700">
+                <i class="fas fa-play text-white text-xl"></i>
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Testimonials -->
+  <section class="py-12 bg-gray-50">
+    <div class="container mx-auto px-4">
+      <h2 class="title-font text-3xl text-center mb-12">O QUE NOSSOS CLIENTES DIZEM</h2>
+      <div class="grid md:grid-cols-3 gap-8">
+        <div class="bg-white p-6 rounded-lg shadow-sm">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 rounded-full bg-gray-300 mr-4 overflow-hidden">
+              <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c7002203-12cc-433f-95ba-1d171b39104d.png" alt="João Silva, cliente satisfeito com a loja de camisetas" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <h4 class="font-bold">João Silva</h4>
+              <div class="flex text-yellow-400">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-600">"Comprei a camisa do Flamengo e ficou perfeita! O material é muito bom e a entrega foi super rápida. Recomendo!"</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-sm">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 rounded-full bg-gray-300 mr-4 overflow-hidden">
+              <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/3b379f20-58ec-4619-a13d-d00a0093f54b.png" alt="Maria Oliveira, cliente que adorou a qualidade da camisa" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <h4 class="font-bold">Maria Oliveira</h4>
+              <div class="flex text-yellow-400">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-600">"Adorei a qualidade da camisa do Corinthians! Comprei pra presentear e o pessoal ficou maravilhado. Com certeza vou comprar mais!"</p>
+        </div>
+        <div class="bg-white p-6 rounded-lg shadow-sm">
+          <div class="flex items-center mb-4">
+            <div class="w-12 h-12 rounded-full bg-gray-300 mr-4 overflow-hidden">
+              <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/78d0c5d9-4252-4a06-b707-40c0cef88592.png" alt="Carlos Pereira, cliente que achou tudo perfeito" class="w-full h-full object-cover">
+            </div>
+            <div>
+              <h4 class="font-bold">Carlos Pereira</h4>
+              <div class="flex text-yellow-400">
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star"></i>
+                <i class="fas fa-star-half-alt"></i>
+              </div>
+            </div>
+          </div>
+          <p class="text-gray-600">"Excelente atendimento! A camisa do Barcelona chegou em 3 dias e a qualidade superou minhas expectativas. Só não dei 5 estrelas porque o frete é um pouco caro para minha região."</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Newsletter -->
+  <section class="bg-blue-800 text-white py-12">
+    <div class="container mx-auto px-4 text-center">
+      <h2 class="title-font text-3xl mb-4">RECEBA OFERTAS EXCLUSIVAS</h2>
+      <p class="text-xl mb-6 max-w-2xl mx-auto">Cadastre-se e seja o primeiro a saber sobre lançamentos e promoções especiais!</p>
+      <div class="max-w-md mx-auto flex">
+        <input type="email" placeholder="Seu melhor e-mail" class="flex-grow px-4 py-3 rounded-l-lg focus:outline-none text-gray-800">
+        <button class="bg-red-600 hover:bg-red-700 px-6 py-3 rounded-r-lg font-bold">CADASTRAR</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- Cart Sidebar -->
+  <div id="cartSidebar" class="fixed top-0 right-0 h-full w-full sm:w-96 bg-white shadow-xl z-50 transform translate-x-full transition-transform duration-300 ease-in-out overflow-y-auto">
+    <div class="p-6">
+      <div class="flex justify-between items-center mb-6">
+        <h3 class="title-font text-2xl">SEU CARRINHO</h3>
+        <button id="closeCartButton" class="text-gray-500 hover:text-gray-700">
+          <i class="fas fa-times text-xl"></i>
+        </button>
+      </div>
+      
+      <div id="cartItems" class="mb-6">
+        <!-- Itens do carrinho serão adicionados pelo JavaScript -->
+        <p id="emptyCartMessage" class="text-center text-gray-500 py-8">Seu carrinho está vazio</p>
+      </div>
+      
+      <div class="border-t pt-4">
+        <div class="flex justify-between mb-2">
+          <span class="font-medium">Subtotal:</span>
+          <span id="cartSubtotal" class="font-medium">R$ 0,00</span>
+        </div>
+        <div class="flex justify-between mb-2">
+          <span class="font-medium">Frete:</span>
+          <span id="cartShipping" class="font-medium">R$ 0,00</span>
+        </div>
+        <div class="flex justify-between text-xl font-bold mb-4">
+          <span>Total:</span>
+          <span id="cartTotal">R$ 0,00</span>
+        </div>
+        <button id="checkoutButton" class="w-full bg-green-600 hover:bg-green-700 text-white font-bold py-3 px-4 rounded-lg transition duration-300">
+          FINALIZAR COMPRA
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Overlay -->
+  <div id="overlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 hidden"></div>
+
+  <!-- Footer -->
+  <footer class="bg-gray-900 text-white pt-12 pb-6">
+    <div class="container mx-auto px-4">
+      <div class="grid md:grid-cols-4 gap-8 mb-8">
+        <div>
+          <h3 class="title-font text-xl mb-4">FUT STORE</h3>
+          <p class="text-gray-400 mb-4">A maior loja de camisetas de futebol do Brasil. Produtos 100% originais das melhores marcas.</p>
+          <div class="flex space-x-4">
+            <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-facebook-f"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-instagram"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-twitter"></i></a>
+            <a href="#" class="text-gray-400 hover:text-white"><i class="fab fa-youtube"></i></a>
+          </div>
+        </div>
+        <div>
+          <h4 class="title-font text-lg mb-4">LINKS ÚTEIS</h4>
+          <ul class="space-y-2">
+            <li><a href="#" class="text-gray-400 hover:text-white">Minha conta</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white">Meus pedidos</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white">Trocas e devoluções</a></li>
+            <li><a href="#" class="text-gray-400 hover:text-white">Política de privacidade</a></li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="title-font text-lg mb-4">ATENDIMENTO</h4>
+          <ul class="space-y-2 text-gray-400">
+            <li class="flex items-center">
+              <i class="fas fa-phone-alt mr-2"></i>
+              <span>(11) 98765-4321</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-envelope mr-2"></i>
+              <span>contato@futstore.com.br</span>
+            </li>
+            <li class="flex items-center">
+              <i class="fas fa-map-marker-alt mr-2"></i>
+              <span>Av. Paulista, 1000 - São Paulo/SP</span>
+            </li>
+          </ul>
+        </div>
+        <div>
+          <h4 class="title-font text-lg mb-4">FORMAS DE PAGAMENTO</h4>
+          <div class="grid grid-cols-3 gap-2">
+            <div class="bg-gray-800 p-2 rounded flex items-center justify-center">
+              <i class="fab fa-cc-visa text-2xl"></i>
+            </div>
+            <div class="bg-gray-800 p-2 rounded flex items-center justify-center">
+              <i class="fab fa-cc-mastercard text-2xl"></i>
+            </div>
+            <div class="bg-gray-800 p-2 rounded flex items-center justify-center">
+              <i class="fab fa-cc-amex text-2xl"></i>
+            </div>
+            <div class="bg-gray-800 p-2 rounded flex items-center justify-center">
+              <i class="fas fa-barcode text-2xl"></i>
+            </div>
+            <div class="bg-gray-800 p-2 rounded flex items-center justify-center">
+              <i class="fab fa-pix text-2xl"></i>
+            </div>
+          </div>
+        </div>
+      </div>
+      <div class="border-t border-gray-800 pt-6 text-center text-gray-500">
+        <p>© 2024 Fut Store. Todos os direitos reservados. CNPJ: 12.345.678/0001-99</p>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    // Dados dos produtos
+    const products = [
+      {
+        id: 1,
+        name: "Flamengo Home 2024",
+        club: "Flamengo",
+        price: 349.99,
+        discountPrice: 299.99,
+        description: "Camisa oficial do Flamengo Temporada 2024 - Jogador",
+        image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/5858180c-0dbd-4914-b752-c8281025b52b.png",
+        category: "Clubes",
+        sizes: ["P", "M", "G", "GG"],
+        colors: ["Vermelho", "Preto"],
+        isNew: true,
+        isBestSeller: true
+      },
+      {
+        id: 2,
+        name: "Corinthians Away 2024",
+        club: "Corinthians",
+        price: 329.99,
+        description: "Camisa oficial do Corinthians Temporada 2024 - Torcedor",
+        image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/77bf3fc8-de20-4940-baf3-6b5a96f0be8f.png",
+        category: "Clubes",
+        sizes: ["P", "M", "G"],
+        colors: ["Branco", "Dourado"],
+        isBestSeller: true
+      },
+      {
+        id: 3,
+        name: "Brasel Home 2024",
+        club: "Seleção Brasileira",
+        price: 379.99,
+        discountPrice: 349.99,
+        description: "Camisa oficial da Seleção Brasileira Temporada 2024 - Jogador",
+        image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e01a15a8-bd9c-473a-8b04-e38d145e27d4.png",
+        category: "Seleções",
+        sizes: ["P", "M", "G", "GG"],
+        colors: ["Amarelo", "Azul"],
+        isNew: true
+      },
+      {
+        id: 4,
+        name: "Palmeiras Home 2024",
+        club: "Palmeiras",
+        price: 319.99,
+        description: "Camisa oficial do Palmeiras Temporada 2024 - Torcedor",
+        image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/c4163b8b-1cfe-4b07-8b21-75b88e3af9de.png",
+        category: "Clubes",
+        sizes: ["P", "M", "G", "GG"],
+        colors: ["Verde"],
+        isBestSeller: true
+      },
+      {
+        id: 5,
+        name: "Argentina Away 2024",
+        club: "Seleção Argentina",
+        price: 399.99,
+        discountPrice: 359.99,
+        description: "Camisa oficial da Seleção Argentina Temporada 2024 - Jogador",
+        image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/1017cfc6-6d7f-4a35-b89d-acc2dbea9279.png",
+        category: "Seleções",
+        sizes: ["M", "G", "GG"],
+        colors: ["Roxo", "Branco"],
+        isNew: true
+      },
+      {
+        id: 6,
+        name: "Liverpool Home 2024",
+        club: "Liverpool",
+        price: 429.99,
+        description: "Camisa oficial do Liverpool FC Temporada 2024 - Jogador",
+        image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/72700ae9-c719-4411-98c1-1b9de01e9790.png",
+        category: "Internacional",
+        sizes: ["P", "M", "G"],
+        colors: ["Vermelho"],
+        isBestSeller: true
+      },
+      {
+        id: 7,
+        name: "São Paulo Home 2024",
+        club: "São Paulo",
+        price: 339.99,
+        description: "Camisa oficial do São Paulo Temporada 2024 - Torcedor",
+        image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/494942a4-5a47-4a2c-b7c8-6c7456a3d8a0.png",
+        category: "Clubes",
+        sizes: ["P", "M", "G", "GG"],
+        colors: ["Vermelho", "Preto", "Branco"]
+      },
+      {
+        id: 8,
+        name: "Barcelona Third 2024",
+        club: "Barcelona",
+        price: 449.99,
+        discountPrice: 389.99,
+        description: "Camisa oficial do Barcelona Temporada 2024 - Jogador",
+        image: "https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/4bdf78e2-95c6-4195-8cee-85e40b785408.png",
+        category: "Internacional",
+        sizes: ["P", "M", "G", "GG"],
+        colors: ["Azul", "Dourado"],
+        isNew: true
+      }
+    ];
+
+    // Carrinho de compras
+    let cart = [];
+    let cartOpen = false;
+
+    // Elementos do DOM
+    const mobileMenuButton = document.getElementById('mobileMenuButton');
+    const mobileMenu = document.getElementById('mobileMenu');
+    const cartButton = document.getElementById('cartButton');
+    const mobileCartButton = document.getElementById('mobileCartButton');
+    const cartCount = document.getElementById('cartCount');
+    const mobileCartCount = document.getElementById('mobileCartCount');
+    const cartSidebar = document.getElementById('cartSidebar');
+    const closeCartButton = document.getElementById('closeCartButton');
+    const cartItems = document.getElementById('cartItems');
+    const emptyCartMessage = document.getElementById('emptyCartMessage');
+    const cartSubtotal = document.getElementById('cartSubtotal');
+    const cartShipping = document.getElementById('cartShipping');
+    const cartTotal = document.getElementById('cartTotal');
+    const checkoutButton = document.getElementById('checkoutButton');
+    const overlay = document.getElementById('overlay');
+    const productsGrid = document.getElementById('products-grid');
+
+    // Inicialização
+    document.addEventListener('DOMContentLoaded', () => {
+      renderProducts();
+      loadCart();
+      updateCartUI();
+    });
+
+    // Menu Mobile
+    mobileMenuButton.addEventListener('click', () => {
+      mobileMenu.classList.toggle('hidden');
+    });
+
+    // Renderizar produtos
+    function renderProducts() {
+      productsGrid.innerHTML = '';
+      
+      products.forEach(product => {
+        const productElement = document.createElement('div');
+        productElement.className = 'product-card bg-white rounded-lg shadow-md overflow-hidden transition duration-300';
+        productElement.innerHTML = `
+          <div class="relative jersey-style">
+            ${product.isNew ? '<span class="sale-badge">NOVO</span>' : ''}
+            ${product.discountPrice ? '<span class="sale-badge bg-yellow-500">PROMOÇÃO</span>' : ''}
+            <div class="team-badge">
+              <img src="https://storage.googleapis.com/workspace-0f70711f-8b4e-4d94-86f1-2a93ccde5887/image/e336f5a0-cdb5-4479-b6fe-5bbc88ab1c07.png
